@@ -131,8 +131,10 @@
     .from('[data-word]', { yPercent: 115, duration: 1.5, stagger: .1 }, .1)
     .from('[data-loaf]', { yPercent: 38, duration: 2.2, ease: 'expo.out' }, 0)
     .from('.loaf-spin', { rotate: -80, duration: 2.4, ease: 'expo.out' }, 0)
-    .from('[data-intro]', { y: 18, opacity: 0, duration: 1.2, stagger: .08, clearProps: 'transform,opacity' }, .45)
-    .from('.nav', { y: -20, opacity: 0, duration: 1, clearProps: 'transform,opacity' }, .6);
+    // `translate` (not `transform`): the buttons and the nav keep CSS transitions on
+    // transform for hover and hide-on-scroll, which would fight a transform tween.
+    .fromTo('[data-intro]', { translate: '0px 18px', opacity: 0 }, { translate: '0px 0px', opacity: 1, duration: 1.2, stagger: .08, clearProps: 'translate,opacity' }, .45)
+    .fromTo('.nav', { translate: '0px -20px', opacity: 0 }, { translate: '0px 0px', opacity: 1, duration: 1, clearProps: 'translate,opacity' }, .6);
 
   // 1 → 2 · The loaf finishes rising: hero holds while the bread climbs into full view
   gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: () => '+=' + Math.round(window.innerHeight * .8), scrub: .5, pin: true, anticipatePin: 1 } })
