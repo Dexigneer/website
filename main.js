@@ -276,13 +276,47 @@
   addEventListener('storage', e => { if (e.key === STORE_KEY) { items = load(e.newValue); renderCart(); } });
 
   $('#flAdd').addEventListener('click', () => addToCart(`gel-${current}`));
-  $('#boxAdd').addEventListener('click', () => { addToCart('box'); openCart(); });
+  /* ---------- "you just clicked": the fictional brand's conversions ---------- */
+  const clicked = $('#clicked');
+  let clickedFrom = null;
+  function openClicked() {
+    clickedFrom = document.activeElement;
+    clicked.hidden = false;
+    document.documentElement.classList.add('cart-lock');
+    requestAnimationFrame(() => requestAnimationFrame(() => clicked.classList.add('open')));
+    setTimeout(() => $('.clicked-actions .btn', clicked).focus({ preventScroll: true }), 80);
+  }
+  function closeClicked(restore = true) {
+    if (clicked.hidden) return;
+    clicked.classList.remove('open');
+    if (!isOpen()) document.documentElement.classList.remove('cart-lock');
+    setTimeout(() => { if (!clicked.classList.contains('open')) clicked.hidden = true; }, 350);
+    if (restore) clickedFrom?.focus?.({ preventScroll: true });
+  }
+  $$('[data-clicked-close]', clicked).forEach(el => el.addEventListener('click', () => closeClicked()));
+  // the studio's contact window takes over from the card
+  // (window capture runs before contact.js's document listener, which stops the event)
+  addEventListener('click', e => {
+    if (!clicked.hidden && e.target.closest && e.target.closest('#clicked [data-avoid-contact]')) closeClicked(false);
+  }, true);
+  addEventListener('keydown', e => {
+    if (clicked.hidden) return;
+    if (e.key === 'Escape') { closeClicked(); return; }
+    if (e.key === 'Tab') {
+      const f = $$('button', clicked).filter(el => el.offsetParent !== null);
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+  $('#cartCheckout').addEventListener('click', () => { closeCart(false); openClicked(); });
+  $('#boxAdd').addEventListener('click', () => { addToCart('box'); openClicked(); });
   renderCart();
   $('#news').addEventListener('submit', e => {
     e.preventDefault();
     const input = $('#email'), msg = $('#newsMsg');
-    msg.textContent = input.checkValidity() && input.value ? 'You’re on the list.' : 'Enter a valid email.';
-    if (input.checkValidity() && input.value) input.value = '';
+    if (!(input.checkValidity() && input.value)) { msg.textContent = 'Enter a valid email.'; return; }
+    input.value = ''; msg.textContent = '';   // nothing is stored or sent
+    openClicked();
   });
 
   /* ---------- count-up numbers ---------- */

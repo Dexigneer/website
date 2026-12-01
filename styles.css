@@ -742,3 +742,46 @@ h1, h2, h3, legend, .co-done-t, .cart-done-t {
   font-synthesis: none;
   letter-spacing: 0;
 }
+
+/* ==========================================================================
+   "YOU JUST CLICKED" CARD
+   ========================================================================== */
+.clicked { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 16px; }
+.clicked-scrim {
+  position: absolute; inset: 0; background: rgba(10, 10, 10, .5);
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  opacity: 0; transition: opacity .35s var(--ease-out);
+}
+.clicked-card {
+  position: relative; width: min(520px, 100%);
+  background: var(--paper); color: var(--ink);
+  padding: clamp(32px, 5vw, 48px);
+  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, .45);
+  opacity: 0; transform: translateY(18px) scale(.985);
+  transition: opacity .35s var(--ease-out), transform .5s var(--ease-out);
+}
+.clicked.open .clicked-scrim { opacity: 1; }
+.clicked.open .clicked-card { opacity: 1; transform: none; }
+.clicked-x {
+  position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; display: grid; place-items: center;
+  transition: background-color .2s;
+}
+.clicked-x:hover { background: var(--ghost); }
+.clicked-x svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.clicked-kicker { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
+.clicked-card h2 { font-size: clamp(32px, 5vw, 46px); line-height: .95; margin-top: 14px; max-width: 12ch; }
+.clicked-text { margin-top: 18px; color: var(--mute); font-size: 16px; max-width: 38ch; }
+.clicked-actions { margin-top: 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.clicked-actions .btn { min-width: 0; }
+.clicked-later, .clicked-back { font-size: 14px; color: var(--mute); text-decoration: underline; text-underline-offset: 3px; transition: color .2s; }
+.clicked-later:hover, .clicked-back:hover { color: var(--ink); }
+.clicked-back { margin-top: 22px; text-decoration: none; display: inline-block; }
+.clicked-back::before { content: "← "; }
+@media (max-width: 560px) {
+  .clicked { align-items: end; padding: 8px; }
+  .clicked-actions .btn { width: 100%; }
+}
+
+/* avoid creative's credits footer continues our black footer */
+avoid-credits { --ac-font: var(--sans); --ac-radius: 0; --ac-divider: .16; }
+avoid-contact { --acx-font: var(--sans); }
