@@ -543,3 +543,35 @@ body { font-synthesis-weight: none; }
 .logo:hover .logo-mark { transform: translateY(-1px); }
 .foot .logo-mark { height: 20px; }
 @media (max-width: 860px) { .logo-mark { height: 18px; } }
+
+/* ==========================================================================
+   "You just clicked" card
+   ========================================================================== */
+.clicked { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; }
+.clicked[hidden] { display: none; }
+.clicked-scrim { position: absolute; inset: 0; background: rgba(14, 14, 13, .42); opacity: 0; transition: opacity .3s ease; }
+.clicked-card {
+  position: relative; width: min(460px, 100%); padding: 40px 36px 36px; text-align: center;
+  background: var(--blush); color: var(--ink); border: 2px solid var(--ink); border-radius: 16px;
+  box-shadow: 6px 8px 0 0 var(--ink);
+  opacity: 0; transform: translateY(16px) scale(.98); transition: opacity .3s ease, transform .45s var(--ease-out);
+}
+.clicked.is-open .clicked-scrim { opacity: 1; }
+.clicked.is-open .clicked-card { opacity: 1; transform: none; }
+.clicked-x { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border-radius: 50%; font: 300 24px/1 var(--ui); color: var(--ink); transition: background-color .2s ease; }
+.clicked-x:hover { background: var(--btn); }
+.clicked-title { margin-top: 14px; font: 400 clamp(30px, 5vw, 40px)/1 var(--serif); text-transform: uppercase; text-wrap: balance; }
+.clicked-text { margin: 16px auto 0; max-width: 340px; font-size: 17px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+.clicked-actions { margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 16px; padding-bottom: 6px; }
+.clicked-go { justify-content: center; min-height: 50px; padding: 0 24px; font: 400 15px/1 var(--serif); text-transform: uppercase; letter-spacing: .05em; }
+@media (max-width: 520px) {
+  .clicked { align-items: end; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .clicked-card { padding: 36px 22px 26px; }
+  .clicked-go { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .clicked-card { transform: none; } }
+button.link { font: inherit; font-weight: 500; cursor: pointer; }
+
+/* the closed menu must not cover the page (it is only faded out) */
+.menu[hidden] { display: none; }
+.menu:not(.is-open) { pointer-events: none; }

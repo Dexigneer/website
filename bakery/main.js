@@ -55,6 +55,7 @@
   let lenis = null;
   if (animate && typeof window.Lenis !== 'undefined') {
     lenis = new window.Lenis({ lerp: 0.1, smoothWheel: true, wheelMultiplier: 1 });
+    window.lenis = lenis; // lets the avoid creative contact window pause smooth scroll
     lenis.on('scroll', window.ScrollTrigger.update);
     gsap.ticker.add(time => lenis.raf(time * 1000));
     gsap.ticker.lagSmoothing(0);
@@ -114,7 +115,49 @@
   }
   menuBtn.addEventListener('click', () => (menu.classList.contains('is-open') ? closeMenu() : openMenu()));
 
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+  /* ------------------------------------------------------------------
+     "You just clicked": the concept's own buttons (Book a seat, Get
+     directions) open this card; its buttons open avoid creative's window.
+     ------------------------------------------------------------------ */
+  const clicked = $('#clicked');
+  let clickedFrom = null;
+  function openClicked(from) {
+    clickedFrom = from;
+    clicked.hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => clicked.classList.add('is-open')));
+    lenis && lenis.stop();
+    root.style.overflow = 'hidden';
+    setTimeout(() => $('.clicked-go', clicked).focus({ preventScroll: true }), 60);
+  }
+  function closeClicked(restoreFocus = true) {
+    if (clicked.hidden) return;
+    clicked.classList.remove('is-open');
+    lenis && lenis.start();
+    root.style.overflow = '';
+    setTimeout(() => { if (!clicked.classList.contains('is-open')) clicked.hidden = true; }, reduced ? 0 : 320);
+    if (restoreFocus && clickedFrom) clickedFrom.focus({ preventScroll: true });
+  }
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-clicked]');
+    if (t) { e.preventDefault(); openClicked(t); return; }
+    if (e.target.closest('[data-clicked-close]')) { closeClicked(); return; }
+    const go = e.target.closest('[data-open-contact]');
+    if (go) {
+      const kind = go.dataset.openContact;
+      closeClicked(false);
+      if (window.avoidContact) window.avoidContact.open(kind);
+      else window.open(`https://avoidcreative.com/?like=Proofhouse${kind === 'brief' ? '#brief' : '#start-call'}`, '_blank', 'noopener');
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeMenu(); closeClicked(); }
+    if (e.key === 'Tab' && !clicked.hidden) {
+      const f = $$('button', clicked);
+      const i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && (i === f.length - 1 || i === -1)) { e.preventDefault(); f[0].focus(); }
+    }
+  });
 
   /* ------------------------------------------------------------------
      GSAP scenes
